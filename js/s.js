@@ -121,7 +121,7 @@ function loadConnect() {
   return new Promise((ok, no) => {
     const sc = document.createElement('script');
     sc.src = m.content;
-    sc.integrity = m.dataset.integrity;
+    if (m.dataset.integrity) sc.integrity = m.dataset.integrity;
     sc.crossOrigin = 'anonymous';
     sc.onload = () => (window.bWalletXConnect ? ok(window.bWalletXConnect) : no(new Error('The bWalletX sign-in script didn’t load. Reload the page.')));
     sc.onerror = () => no(new Error('The bWalletX sign-in script didn’t load. Reload the page.'));
