@@ -118,15 +118,18 @@ function someoneElse() {
 function loadConnect() {
   if (window.bWalletXConnect) return Promise.resolve(window.bWalletXConnect);
   const m = document.querySelector('meta[name=bdx-connect]');
-  return new Promise((ok, no) => {
+  const load = (src, integrity) => new Promise((ok, no) => {
     const sc = document.createElement('script');
-    sc.src = m.content;
-    if (m.dataset.integrity) sc.integrity = m.dataset.integrity;
+    sc.src = src;
+    if (integrity) sc.integrity = integrity;
     sc.crossOrigin = 'anonymous';
-    sc.onload = () => (window.bWalletXConnect ? ok(window.bWalletXConnect) : no(new Error('The bWalletX sign-in script didn’t load. Reload the page.')));
-    sc.onerror = () => no(new Error('The bWalletX sign-in script didn’t load. Reload the page.'));
+    const fail = () => no(new Error('The bWalletX sign-in script didn’t load. Reload the page.'));
+    sc.onload = () => (window.bWalletXConnect ? ok(window.bWalletXConnect) : fail());
+    sc.onerror = fail;
     document.head.appendChild(sc);
   });
+  // The shared copy first; this site's own copy if that one doesn't load.
+  return load(m.content, m.dataset.integrity).catch(() => load('/vendor/bwalletx-connect/bwalletx-connect-0.9.6.global.js', 'sha384-JrKn6rkN1OZdks1REhAFsoneBi8zSLiwgQm3P+s6CSuhhu5HPenFkKMbSnUS8FPU'));
 }
 
 const STATUS = { finding: 'Opening your wallet…', opening: 'Approve in bWalletX…', signing: 'Approve in bWalletX…', pairing: 'Scan the QR with bWalletX…' };
