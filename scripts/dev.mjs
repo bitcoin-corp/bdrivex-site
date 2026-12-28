@@ -25,5 +25,7 @@ createServer(async (req, res) => {
   if (!extname(f) && (await isFile(f + '.html'))) f += '.html';
   if (!(await isFile(f))) { res.writeHead(404); return res.end('Not found'); }
   res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store', ...extra });
-  res.end(await readFile(f));
+  const body = await readFile(f);
+  // The pages carry the same policy in a meta tag, so the local API has to be let in there too.
+  res.end(extname(f) === '.html' ? body.toString('utf8').replace(/(http-equiv="Content-Security-Policy" content="[^"]*?)https:\/\/files\.bdrivex\.com/, '$1https://files.bdrivex.com http://127.0.0.1:8787') : body);
 }).listen(Number(process.env.PORT || 5173), '127.0.0.1', function () { console.log(`bdrivex-site on http://127.0.0.1:${this.address().port}`); });
