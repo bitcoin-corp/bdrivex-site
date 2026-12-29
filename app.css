@@ -1,10 +1,10 @@
-/* bDriveX app pages (/send, /s/:id). bDriveX teal #14A5B8 (bwalletx.com/family) for the brand; wallet actions stay gold.
+/* bDriveX app pages (/send, /s/:id). bDriveX green #22C55E (bwalletx.com/family) for the brand; wallet actions stay gold.
    The strip and wordmark come from shell.css, like the landing page. */
 :root{
   --bg:#000;--ink:#f4f1e8;--muted:#a9a69c;--dim:#7c7a73;
   --gold:#f5b800;--gold-hi:#ffd24d;--gold-lo:#c98f00;
   --card:#0d0e11;--card-2:#111216;--edge:#1f2127;--edge-gold:rgba(255,210,77,.28);
-  --acc:#14A5B8;--acc-hi:#5FD4E3;--acc-lo:#0B6E7B;--edge-acc:rgba(20,165,184,.4);
+  --acc:#22C55E;--acc-hi:#5EE08D;--acc-lo:#15803D;--edge-acc:rgba(34,197,94,.4);
   --bad:#ff8a7a;--good:#7ddc9a;
   --grad:linear-gradient(180deg,#ffe58a,#ffd24d 55%,#c98f00);
   --r:18px;--hf:'Space Grotesk',system-ui,sans-serif;--bf:'IBM Plex Sans',system-ui,sans-serif;
@@ -55,20 +55,20 @@ h1,h2,h3{font-family:var(--hf);letter-spacing:-.025em;margin:0}
 .err{color:var(--bad);font-size:15px;margin:12px 0 0}
 
 /* drop zone */
-.drop{position:relative;display:grid;place-items:center;text-align:center;gap:6px;min-height:220px;padding:32px 20px;border-radius:var(--r);border:1.5px dashed rgba(20,165,184,.5);background:rgba(20,165,184,.05);cursor:pointer;transition:border-color .16s,background .16s}
-.drop:hover,.drop.over{border-color:var(--acc-hi);background:rgba(20,165,184,.1)}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:6px;min-height:220px;padding:32px 20px;border-radius:var(--r);border:1.5px dashed rgba(34,197,94,.5);background:rgba(34,197,94,.05);cursor:pointer;transition:border-color .16s,background .16s}
+.drop:hover,.drop.over{border-color:var(--acc-hi);background:rgba(34,197,94,.1)}
 .drop:focus-within{outline:2px solid var(--acc-hi);outline-offset:3px}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .drop b{font:600 20px/1.2 var(--hf)}
-.drop .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(20,165,184,.12);border:1px solid var(--edge-acc);margin-bottom:8px}
+.drop .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(34,197,94,.12);border:1px solid var(--edge-acc);margin-bottom:8px}
 
 /* file being sent */
 .job{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;align-items:center}
-.ext{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#8BE6F0,#14A5B8 60%,#0B6E7B);color:#001a1e;font:700 11px/1 var(--hf);text-transform:uppercase;overflow:hidden}
+.ext{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#86EFAC,#22C55E 60%,#15803D);color:#001a0b;font:700 11px/1 var(--hf);text-transform:uppercase;overflow:hidden}
 .job b{font:600 17px/1.3 var(--hf);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .job small{color:var(--dim);font-size:14px}
 .bar{height:6px;border-radius:6px;background:#22242b;overflow:hidden;margin-top:18px}
-.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#0B6E7B,#14A5B8,#8BE6F0);transition:width .2s linear}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#15803D,#22C55E,#86EFAC);transition:width .2s linear}
 .steps{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:14px;color:var(--dim)}
 
 /* the link */
@@ -84,7 +84,7 @@ select{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--edge
 .aud{border:0;margin:0;padding:0;display:grid;gap:10px}
 .aud legend{font:600 17px/1.3 var(--hf);padding:0;margin-bottom:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid var(--edge);background:#08080a;cursor:pointer}
-.opt:has(input:checked){border-color:var(--edge-acc);background:rgba(20,165,184,.07)}
+.opt:has(input:checked){border-color:var(--edge-acc);background:rgba(34,197,94,.07)}
 .opt input{margin:4px 0 0;accent-color:var(--acc);flex:none}
 .opt b{display:block;font:600 15px/1.3 var(--hf)}
 .opt small{display:block;color:var(--muted);font-size:14px;line-height:1.45;margin-top:2px}
@@ -107,7 +107,7 @@ input[type=date]{height:36px;padding:0 10px;border-radius:10px;border:1px solid 
 .mail-line.bad{color:var(--bad)}
 .mail-line .link-btn{margin-left:6px}
 .files .aud-t{color:var(--ink)}
-.seal{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(20,165,184,.07);border:1px solid var(--edge-acc);font-size:14px;color:var(--muted)}
+.seal{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,.07);border:1px solid var(--edge-acc);font-size:14px;color:var(--muted)}
 .seal svg{flex:none;margin-top:2px}
 
 /* your files */
