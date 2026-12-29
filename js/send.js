@@ -6,6 +6,7 @@ import { askAlongside, deliver, loadClient, noticeText, sealNotice } from './bma
 import { ApiError, api, boundUrl, fileSource, makeLink, saveKeyWrap, shareUrl, unwrapKey, uploadFile } from './bdx-client.js';
 import { importKey, openMeta, unb64u } from './bdx-crypto.js';
 import { resolveRecipient, shortKey } from './paymail.js';
+import { ANOTHER_TAB, HERE_INSTEAD, cameBack, inAnotherTab, knownWallet, onPhone, openWallet, signIn as walletSignIn } from './phone.js';
 import { $, bytes, day, esc, eta, ext, store, tabStore, typeOf } from './ui.js';
 
 const C = window.bWalletXConnect;
@@ -58,33 +59,44 @@ async function lookupHandle(k) {
 }
 
 const STATUS = { finding: 'Opening your wallet…', opening: 'Approve in bWalletX…', signing: 'Approve in bWalletX…', pairing: 'Scan the QR with bWalletX…' };
-async function signIn() {
-  const b = $('#signin'), err = $('#gate-err');
+// back: the person has just come back from bWalletX on this phone, to finish signing in (js/phone.js).
+async function signIn(back = null) {
+  const b = $('#signin'), err = $('#gate-err'), note = $('#gate-note');
+  let label = 'Sign in with bWalletX';
   err.hidden = true;
+  note.hidden = true;
   if (!C) { err.textContent = 'The bWalletX sign-in script didn’t load. Reload the page.'; err.hidden = false; return; }
   b.disabled = true;
   let modal = null;
   try {
-    modal = C.pairingModal({ title: 'Sign in to bDriveX' });
-    const a = api(API);
-    const r = await C.signInWithBwalletX({
-      pairing: modal,
-      onStatus: (s) => { if (STATUS[s]) b.textContent = STATUS[s]; },
-      challenge: (identityKey) => a.post('/v1/auth/challenge', { identityKey }),
-    });
-    const v = await a.post('/v1/auth/verify', { identityKey: r.identityKey, nonce: r.nonce, signature: r.signature });
-    session = v;
-    wallet = r.wallet;
-    tabStore.set(K_SESSION, v);
+    if (back) b.textContent = 'Signing you in…';
+    else modal = C.pairingModal({ title: 'Sign in to bDriveX' });
+    ({ session, wallet } = await walletSignIn({
+      C, modal, back, api: api(API),
+      onStatus: (s) => {
+        if (back && s === 'signing') {
+          note.textContent = 'One more step: open bWalletX and approve the sign-in, then come back here.';
+          note.hidden = false;
+          b.textContent = 'Open bWalletX';
+          b.onclick = openWallet;
+          b.disabled = false;
+        } else if (STATUS[s]) b.textContent = STATUS[s];
+      },
+    }));
+    note.hidden = true;
+    tabStore.set(K_SESSION, session);
     show();
   } catch (e) {
-    if (e && e.code === 'NOT_FOUND') err.innerHTML = 'No bWalletX found in this browser. <a href="https://bwalletx.com/get">Get bWalletX</a>, or sign in again to pair your phone.';
+    note.hidden = true;
+    if (inAnotherTab(e)) { note.textContent = ANOTHER_TAB; note.hidden = false; label = HERE_INSTEAD; }
+    else if (e && e.code === 'NOT_FOUND') err.innerHTML = 'No bWalletX found in this browser. <a href="https://bwalletx.com/get">Get bWalletX</a>, or sign in again to pair your phone.';
     else if (!(e && e.name === 'AbortError')) err.textContent = (e && e.message) || 'That didn’t work. Try again.';
     err.hidden = !err.textContent;
   } finally {
     try { modal && modal.close(); } catch {}
     b.disabled = false;
-    b.textContent = 'Sign in with bWalletX';
+    b.textContent = label;
+    b.onclick = () => signIn();
   }
 }
 
@@ -105,6 +117,8 @@ function signOut(everywhere, ended) {
 // browser or this browser's phone pairing answer without a QR. interactive: pair the phone by QR if need be.
 async function getWallet(interactive) {
   if (wallet) return wallet;
+  const known = await knownWallet(C, session?.identityKey);
+  if (known) return (wallet = known);
   let modal = null;
   try {
     if (interactive) modal = C.pairingModal({ title: 'Unlock your files' });
@@ -435,7 +449,7 @@ async function draw() {
   $('#usage-bar').style.width = Math.min(100, (usage.bytes / usage.quota) * 100) + '%';
   const ul = $('#files');
   const locked = files.filter((f) => !keyOf(f.hash) && f.keyWrap).length;
-  $('#unlock-row').hidden = !locked || !!unlocking;
+  $('#unlock-row').hidden = !locked || (!!unlocking && !waits);
   if (!files.length) { ul.innerHTML = '<li class="empty" style="display:block">Nothing here yet. Files you send show up here.</li>'; return; }
   const metas = await Promise.all(files.map(nameOf));
   const t = Date.now();
@@ -477,11 +491,17 @@ function unlock(interactive) {
       if (interactive && !(e && e.name === 'AbortError')) { err.textContent = (e && e.message) || 'That didn’t work. Try again.'; err.hidden = false; }
       return;
     }
-    $('#unlock-row').hidden = true;
-    if (shut.length) note.textContent = 'Opening your files with bWalletX. Approve if it asks.';
-    for (const f of shut) {
-      try { opened.set(f.hash, await unwrapKey(w, f.hash, f.keyWrap)); } catch {}
-    }
+    const open = async (f) => { try { opened.set(f.hash, await unwrapKey(w, f.hash, f.keyWrap)); } catch {} };
+    // On this same phone bWalletX is behind this page: it finds the requests when the person opens it. So they go
+    // together, and not one for each trip there; no more at once than the pairing service takes.
+    waits = shut.length > 0 && onPhone(C) && !!w.forget;
+    drawUnlock();
+    $('#unlock-row').hidden = !waits;
+    if (shut.length) note.textContent = waits ? KEYS_NOTE : 'Opening your files with bWalletX. Approve if it asks.';
+    if (waits) for (let i = 0; i < shut.length; i += 20) { await Promise.all(shut.slice(i, i + 20).map(open)); draw(); }
+    else for (const f of shut) await open(f);
+    waits = false;
+    drawUnlock();
     if (move.length) {
       moved = true;
       note.textContent = `Moving ${move.length === 1 ? 'a file key' : move.length + ' file keys'} from this browser into your wallet, so your other devices can open ${move.length === 1 ? 'it' : 'them'}. Approve in bWalletX.`;
@@ -496,10 +516,17 @@ function unlock(interactive) {
     }
   })().finally(() => {
     unlocking = null;
+    waits = false;
+    drawUnlock();
     note.textContent = KEYS_NOTE;
     draw();
   });
   return unlocking;
+}
+let waits = false; // for a wallet that is behind this page
+function drawUnlock() {
+  $('#unlock-t').textContent = waits ? 'Open bWalletX to unlock your files, then come back here.' : 'Some files are locked on this device.';
+  $('#unlock').textContent = waits ? 'Open bWalletX' : 'Unlock with bWalletX';
 }
 const KEYS_NOTE = 'Each file’s key is kept in your wallet, so you can open your files on any device you sign in on. bDriveX only ever sees scrambled bytes.';
 
@@ -523,7 +550,7 @@ async function onFilesClick(e) {
 
 // ---------- wire up
 
-$('#signin').onclick = signIn;
+$('#signin').onclick = () => signIn();
 $('#signout-all').onclick = () => signOut(true);
 $('#pick').onchange = (e) => { const f = e.target.files[0]; if (f) send(f); };
 const drop = $('#drop');
@@ -541,6 +568,8 @@ $('#to-find').onclick = find;
 $('#change').onclick = change;
 $('#another').onclick = reset;
 $('#files').addEventListener('click', onFilesClick);
-$('#unlock').onclick = () => unlock(true);
+$('#unlock').onclick = () => (waits ? openWallet() : unlock(true));
 addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 show();
+const back = cameBack();
+if (back && !session) signIn(back);
