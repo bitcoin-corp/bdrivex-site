@@ -6,6 +6,7 @@
 import { API } from './config.js';
 import { ApiError, api, downloadLink, linkInfo, openBoundLink, openLink, parseShare } from './bdx-client.js';
 import { shortKey } from './paymail.js';
+import { ANOTHER_TAB, HERE_INSTEAD, cameBack, inAnotherTab, knownWallet, noAnswer, onPhone, openWallet, signIn as walletSignIn } from './phone.js';
 import { $, bytes, day, eta, ext, tabStore } from './ui.js';
 
 const id = location.pathname.split('/')[2] || new URLSearchParams(location.search).get('id') || '';
@@ -13,6 +14,7 @@ const key = parseShare(location.hash);
 const K_SESSION = 'bdx:open-session'; // this page's own sign-in (it may be a recipient-only session), tab only
 let session = tabStore.get(K_SESSION, null);
 if (session && session.expiresAt < Date.now() + 60_000) session = null;
+const back = cameBack(); // from bWalletX on this phone, to finish signing in
 let link = null, running = false, wallet = null, bound = null;
 
 function bad(h, p, acts = false) {
@@ -85,6 +87,7 @@ function openBound(info) {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   if (info.forYou) return openForMe(false);
   if (session) return someoneElse();
+  if (back) { drawBound('Signing you in…', 'Signing you in…', () => {}); return signIn(back); }
   drawBound('Sign in with bWalletX to open it. Only the wallet it was sent to can.', 'Sign in with bWalletX to open', signIn);
 }
 
@@ -133,44 +136,46 @@ function loadConnect() {
 }
 
 const STATUS = { finding: 'Opening your wallet…', opening: 'Approve in bWalletX…', signing: 'Approve in bWalletX…', pairing: 'Scan the QR with bWalletX…' };
-async function signIn() {
-  const b = $('#b-signin'), err = $('#b-err');
+async function signIn(from) {
+  const resume = from === back ? back : null; // else a click
+  const b = $('#b-signin'), err = $('#b-err'), note = $('#b-note');
+  let label = 'Sign in with bWalletX to open';
   err.hidden = true;
+  note.hidden = true;
   b.disabled = true;
   let modal = null;
   try {
     const C = await loadConnect();
-    modal = C.pairingModal({ title: 'Open a file sent to you' });
-    const a = api(API);
-    const r = await C.signInWithBwalletX({
-      pairing: modal,
-      onStatus: (s) => { if (STATUS[s]) b.textContent = STATUS[s]; },
-      challenge: (identityKey) => a.post('/v1/auth/challenge', { identityKey }),
-    });
-    let v;
+    if (!resume) modal = C.pairingModal({ title: 'Open a file sent to you' });
     try {
-      v = await a.post('/v1/auth/verify', { identityKey: r.identityKey, nonce: r.nonce, signature: r.signature });
+      ({ session, wallet } = await walletSignIn({
+        C, modal, back: resume, api: api(API),
+        onStatus: (s) => {
+          if (resume && s === 'signing') { drawBound('One more step: open bWalletX and approve the sign-in, then come back here.', 'Open bWalletX', openWallet); b.disabled = false; return; }
+          if (STATUS[s]) b.textContent = STATUS[s];
+        },
+      }));
     } catch (e) {
       // Not invited and nothing was sent to this wallet: so this link isn't for it.
-      if (e instanceof ApiError && e.status === 403) { try { r.wallet?.close?.(); } catch {} return someoneElse(); }
+      if (e instanceof ApiError && e.status === 403) return someoneElse();
       throw e;
     }
-    session = v;
-    wallet = r.wallet;
-    tabStore.set(K_SESSION, v);
+    tabStore.set(K_SESSION, session);
     const info = await linkInfo({ base: API, id, token: session.token });
     bound = info;
     if (!info.forYou) return someoneElse();
     await openForMe(true);
   } catch (e) {
     if (e instanceof ApiError && (e.status === 404 || e.status === 410)) return linkGone(e);
-    if (e && e.code === 'NOT_FOUND') err.innerHTML = 'No bWalletX found in this browser. <a href="https://bwalletx.com/get">Get bWalletX</a>, or sign in again to pair your phone.';
+    if (resume) drawBound('Sign in with bWalletX to open it. Only the wallet it was sent to can.', label, signIn);
+    if (inAnotherTab(e)) { note.textContent = ANOTHER_TAB; note.hidden = false; label = HERE_INSTEAD; }
+    else if (e && e.code === 'NOT_FOUND') err.innerHTML = 'No bWalletX found in this browser. <a href="https://bwalletx.com/get">Get bWalletX</a>, or sign in again to pair your phone.';
     else if (!(e && e.name === 'AbortError')) err.textContent = (e && e.message) || 'That didn’t work. Try again.';
     err.hidden = !err.textContent;
   } finally {
     try { modal && modal.close(); } catch {}
     b.disabled = false;
-    if (/Approve|Opening|Scan/.test(b.textContent)) b.textContent = 'Sign in with bWalletX to open';
+    if (!session) { b.textContent = label; b.onclick = signIn; }
   }
 }
 
@@ -178,6 +183,8 @@ async function signIn() {
 async function getWallet(interactive) {
   if (wallet) return wallet;
   const C = await loadConnect();
+  const known = await knownWallet(C, session?.identityKey);
+  if (known) return (wallet = known);
   let modal = null;
   try {
     if (interactive) modal = C.pairingModal({ title: 'Open a file sent to you' });
@@ -197,8 +204,11 @@ async function openForMe(interactive) {
     if (interactive && !(e && e.name === 'AbortError')) { $('#b-err').textContent = (e && e.message) || 'That didn’t work. Try again.'; $('#b-err').hidden = false; }
     return;
   }
-  drawBound('Unlocking it with bWalletX. Approve if it asks.', 'Unlocking…', () => {});
-  $('#b-signin').disabled = true;
+  // On this same phone bWalletX is behind this page: it finds the request when the person opens it.
+  const here = onPhone(window.bWalletXConnect) && !!w.forget;
+  if (here) drawBound('You’re signed in. Open bWalletX to unlock the file, then come back here.', 'Open bWalletX', openWallet);
+  else drawBound('Unlocking it with bWalletX. Approve if it asks.', 'Unlocking…', () => {});
+  $('#b-signin').disabled = !here;
   try {
     link = await openBoundLink({ base: API, id, token: session.token, wallet: w });
   } catch (e) {
@@ -206,6 +216,7 @@ async function openForMe(interactive) {
     if (e instanceof ApiError && e.status === 403) return someoneElse();
     if (e instanceof ApiError && e.status === 401) { signOut(true); return drawBound('Your sign-in ended. Sign in again to open it.', 'Sign in with bWalletX to open', signIn); }
     if (e instanceof ApiError) return linkGone(e);
+    if (noAnswer(e)) return drawBound('bWalletX didn’t answer. Try again, then open it with the account this file was sent to.', 'Try again', () => openForMe(true));
     return bad('This file couldn’t be opened', `Your wallet couldn’t unlock it (${(e && e.message) || 'unknown error'}). Ask the sender to send it again.`);
   }
   $('#b-signin').disabled = false;

@@ -35,6 +35,7 @@
     <h2 id="gate-h">Sign in with bWalletX</h2>
     <p>Your wallet is your account. No email, no password. The person you send to opens the file with their bWalletX.</p>
     <button class="btn btn-gold" id="signin" type="button">Sign in with bWalletX</button>
+    <p class="dim" style="margin-top:14px" id="gate-note" role="status" hidden></p>
     <p class="err" id="gate-err" role="alert" hidden></p>
     <p class="dim" style="margin-top:20px">No wallet yet? <a href="https://bwalletx.com/get">Get bWalletX</a>, it’s free.</p>
   </section>
@@ -127,7 +128,7 @@
       <div class="usage"><div class="bar" aria-hidden="true"><span id="usage-bar"></span></div></div>
       <ul class="files" id="files"></ul>
       <div class="row" id="unlock-row" style="margin-top:14px" hidden>
-        <span class="dim">Some files are locked on this device.</span>
+        <span class="dim" id="unlock-t">Some files are locked on this device.</span>
         <button class="btn btn-ghost btn-sm" type="button" id="unlock">Unlock with bWalletX</button>
       </div>
       <p class="err" id="unlock-err" role="alert" hidden></p>

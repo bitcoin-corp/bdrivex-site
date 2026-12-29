@@ -196,13 +196,25 @@
       const r = await C.resumeReturnedPairing().catch(() => null);
       busy = false; draw();
       if (r) {
-        connected(r.wallet, paired());
+        // A page that signs in (js/phone.js) asked for that together with Connect: it finishes with this.
+        if (r.login) try { sessionStorage.setItem('bdx:signed', JSON.stringify(r.login)); } catch {}
+        connected(r.wallet, paired(), r.login ? r.login.identityKey : null);
         if (r.page && r.page !== location.origin + location.pathname) { // where Connect was pressed
           try { sessionStorage.setItem(BACK, '1'); } catch {}
           return location.replace(r.page);
         }
-        return learn(r.wallet, via, SETTLE);
+        return r.login ? undefined : learn(r.wallet, via, SETTLE);
       }
+      // The tab it left was awake and finished the connection by itself, or bWalletX didn't answer. The person is here
+      // now, so the sign-in they started goes on here, on its own page.
+      try {
+        const w = JSON.parse(localStorage.getItem('bdx:where'));
+        localStorage.removeItem('bdx:where');
+        if (w && Date.now() - w.at < 6e5 && /^\/(send|s\/[\w-]{22})$/.test(w.page)) {
+          sessionStorage.setItem(BACK, '1');
+          return location.replace(w.page);
+        }
+      } catch {}
       fresh = true;
     }
     if (!fresh && !get() && !phone && !window.CWI) C.discoverBwalletX(800).then((f) => { if (!f && via === null) { noWallet = true; draw(); } }).catch(() => {});
