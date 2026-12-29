@@ -129,7 +129,7 @@ function loadConnect() {
     document.head.appendChild(sc);
   });
   // The shared copy first; this site's own copy if that one doesn't load.
-  return load(m.content, m.dataset.integrity).catch(() => load('/vendor/bwalletx-connect/bwalletx-connect-0.9.6.global.js', 'sha384-JrKn6rkN1OZdks1REhAFsoneBi8zSLiwgQm3P+s6CSuhhu5HPenFkKMbSnUS8FPU'));
+  return load(m.content, m.dataset.integrity).catch(() => load('/vendor/bwalletx-connect/bwalletx-connect-0.9.9.global.js', 'sha384-q+y1oxhQZ3tjq55o7EEntM7ja90V3UAP2X8M/eKXcAgk627rObQYT/KMnyMoABVL'));
 }
 
 const STATUS = { finding: 'Opening your wallet…', opening: 'Approve in bWalletX…', signing: 'Approve in bWalletX…', pairing: 'Scan the QR with bWalletX…' };
