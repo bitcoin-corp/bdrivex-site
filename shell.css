@@ -1,6 +1,6 @@
-/* b*X shared shell v1, copied verbatim from bphotosx.com (2 Nov 2026). Only --xs-acc differs: bDriveX teal #14A5B8,
+/* b*X shared shell v1, copied verbatim from bphotosx.com (2 Nov 2026). Only --xs-acc differs: bDriveX green #22C55E,
    its colour on bwalletx.com/family. */
-:root{--xs-acc:#14A5B8}
+:root{--xs-acc:#22C55E}
 /* b*X shared shell v1 (29 Oct 2026). Identical on bmoviesx.com, bvideox.com and bmusicx.com; only --xs-acc and the
    hero art differ. Strip, header, hero, carousel heading and catalogue heading. The hero is capped (~44vh) and the
    carousel card height is whatever is left of the first screen, so the first card is fully visible on load. */
