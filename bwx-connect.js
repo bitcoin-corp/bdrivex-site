@@ -114,6 +114,7 @@
     let modal = null;
     const before = get();
     turn++; busy = true; draw();
+    try { localStorage.removeItem('bdx:where'); } catch {} // a sign-in on another page that was given up: this one stays here
     try {
       // A phone paired before that never answered: a new link opens bWalletX, the old pairing would only wait for it.
       const p = paired(), s = saved();

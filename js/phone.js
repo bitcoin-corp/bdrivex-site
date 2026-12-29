@@ -13,6 +13,7 @@ export const openWallet = () => { location.href = 'bwalletx://open'; };
 export const inAnotherTab = (e) => e?.code === 'RETURNED_IN_ANOTHER_TAB';
 export const ANOTHER_TAB = 'bWalletX opened a new tab, and your sign-in carries on there. You can close this one.';
 export const HERE_INSTEAD = 'Sign in here instead';
+const OTHER_WALLET = 'The connected wallet isn’t the one that signed in. Sign in again with the one you want to use.';
 export const noAnswer = (e) => /^NO_ANSWER/.test(e?.code || '');
 
 /** Has the person just come back from bWalletX to this page? { signed }: with what it signed, or null when it signed nothing. */
@@ -23,12 +24,11 @@ export function cameBack() {
   return back || signed ? { signed } : null;
 }
 
-/** This pairing is with this wallet: it said so itself. */
-export const remember = (key) => { const p = paired(); try { if (p) localStorage.setItem(KNOWN, `${key} ${p}`); } catch {} };
+/** The pairing this browser has now is with this wallet, as the wallet said itself. */
+const isWith = (key) => { const p = paired(); try { return !!p && localStorage.getItem(KNOWN) === `${key} ${p}`; } catch { return false; } };
 /** The paired wallet, without a question, when it is known to be this one. On a phone each question is a trip to bWalletX. */
 export async function knownWallet(C, key) {
-  const p = paired();
-  try { if (!p || localStorage.getItem(KNOWN) !== `${key} ${p}`) return null; } catch { return null; }
+  if (!isWith(key)) return null;
   return C.restorePairing().catch(() => null);
 }
 
@@ -39,17 +39,26 @@ export async function knownWallet(C, key) {
  */
 export async function signIn({ C, api, modal, back, onStatus }) {
   const ask = (identityKey) => api.post('/v1/auth/challenge', { identityKey });
-  const verify = async (r, wallet, byPairing = true) => {
+  const verify = async (r, wallet, pair) => {
     const session = await api.post('/v1/auth/verify', { identityKey: r.identityKey, nonce: r.nonce, signature: r.signature });
-    if (byPairing) remember(session.identityKey);
+    if (session.identityKey !== r.identityKey) throw new Error(OTHER_WALLET);
+    // `pair`: this wallet's own pairing. Another tab may have connected another wallet since.
+    if (pair && pair === paired()) try { localStorage.setItem(KNOWN, `${session.identityKey} ${pair}`); } catch {}
     return { session, wallet };
   };
   if (back) {
-    const wallet = await C.restorePairing();
-    if (back.signed) return verify(back.signed, wallet);
+    const pair = paired(), wallet = await C.restorePairing();
+    if (back.signed) {
+      // ⚠ Files are locked with the connected wallet: it has to be the one that signed, and not one connected since.
+      const same = () => !wallet || (pair === paired() && isWith(back.signed.identityKey));
+      if (!same()) throw new Error(OTHER_WALLET);
+      const done = await verify(back.signed, wallet);
+      if (!same()) throw new Error(OTHER_WALLET);
+      return done;
+    }
     if (!wallet) throw new Error('bWalletX isn’t connected yet. Sign in again.');
     const r = await C.signInWithBwalletX({ wallet, skipWaitForAuthentication: true, challenge: ask, onStatus });
-    return verify(r, wallet);
+    return verify(r, wallet, pair);
   }
   let first = null;
   if (onPhone(C)) {
@@ -64,5 +73,5 @@ export async function signIn({ C, api, modal, back, onStatus }) {
     onStatus,
     challenge: (identityKey) => { const c = first; first = null; return c || ask(identityKey); },
   });
-  return verify(r, r.wallet, r.method === 'pairing');
+  return verify(r, r.wallet, r.method === 'pairing' && paired());
 }

@@ -159,6 +159,7 @@ for (const name of ['holiday-plan.pdf', 'garden.jpg']) {
 const link = await makeLink({ base: BASE, token, site: SITE, hash: sent.hash, key: sent.key, ttl: 86400, recipient: friend.key, recipientLabel: '$afriend', wallet: owner.wallet });
 void api;
 
+const CONNECT = '[data-bwx-connect] button'; // on the front page
 const ONLY = process.env.ONLY;
 const scene = async (name, run) => { if (ONLY && !name.includes(ONLY)) return; console.log(name); try { await run(); } catch (e) { ok(false, `it stopped: ${e.message}`); } await clean(); };
 
@@ -262,6 +263,31 @@ await scene('/s: a wallet that signs nothing with Connect', async () => {
   ok(await next.says('One more step: open bWalletX and approve the sign-in'), 'the new tab says what is left to do');
   w.front(true);
   ok(await next.says('garden.jpg'), 'and shows the file after it');
+});
+
+await scene('the front page: Connect after a sign-in that was given up', async () => {
+  const gaveUp = await tab(`${SITE}/send`);
+  await pressed(gaveUp, '#signin');
+  await gaveUp.ev(`document.querySelector('.bwx-ov').remove()`);
+  const front = await tab(`${SITE}/`);
+  const w = walletApp(await pressed(front, CONNECT), owner.root, { fold: false });
+  const to = await back(w);
+  ok(await front.until(`!!localStorage.getItem('bwalletx.connect.pairing.v1')`, 30_000), 'the front page connects by itself');
+  const next = await tab(to);
+  await sleep(4000);
+  ok((await next.ev('location.pathname')) === '/', 'the tab bWalletX opened stays on the front page');
+});
+
+await scene('/send: another wallet was connected before the sign-in was finished', async () => {
+  const front = await tab(`${SITE}/`);
+  walletApp(await pressed(front, CONNECT), stranger.root);
+  ok(await front.until(`localStorage.getItem('bwx:connected')?.startsWith('${stranger.key} ')`, 40_000), 'the other wallet is connected');
+  const c = await post('/v1/auth/challenge', {});
+  const { signature } = await owner.wallet.createSignature({ protocolID: c.protocolID, keyID: c.keyID, counterparty: 'anyone', data: [...Buffer.from(c.message)] });
+  await front.ev(`sessionStorage.setItem('bwx:back', '1'); sessionStorage.setItem('bdx:signed', ${JSON.stringify(JSON.stringify({ identityKey: owner.key, nonce: c.nonce, signature: [...signature] }))}); location.href = '/send'`);
+  ok(await front.says('The connected wallet isn’t the one that signed in. Sign in again'), 'it stops, and asks to sign in again');
+  ok(await front.ev(`document.querySelector('#app').hidden && !sessionStorage.getItem('bdx:session') && document.querySelector('#signin').textContent === 'Sign in with bWalletX'`), 'nobody is signed in');
+  ok((await front.ev(`localStorage.getItem('bwx:connected')`)).startsWith(stranger.key), 'and what is known of the connected wallet is unchanged');
 });
 
 await scene('on a computer, with a wallet in the browser', async () => {
