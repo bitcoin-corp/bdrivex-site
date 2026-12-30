@@ -2,10 +2,9 @@
   "v": 2,
   "name": "bDriveX",
   "mode": "dark",
-  "accent": "#F5B800",
-  "accentHi": "#FFD24D",
+  "accent": "#22C55E",
+  "accentHi": "#A7F3C4",
   "bg": "#000000",
-  "surface": "#0D0E11",
-  "text": "#F4F1E8",
-  "logo": "/logo.svg"
+  "surface": "#111214",
+  "text": "#F5F3EE"
 }
