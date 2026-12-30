@@ -17,16 +17,42 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/shell.css">
+<style>
+/* The top of the page: bofficex-menu/hero/build.py, the same on every app's site. */
+.bh{--c:#22c55e;--l:#a7f3c4;--k:#03150a;--h:'Space Grotesk',system-ui,sans-serif;position:relative;overflow:hidden;isolation:isolate;padding:0;background:#000;border:0;border-bottom:1px solid #1c1d21}
+.bh-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:36px;align-items:center;max-width:1240px;margin:0 auto;padding:70px 24px 104px;box-sizing:border-box}
+.bh h1{display:flex;align-items:baseline;margin:0;max-width:none;color:var(--c);font:700 clamp(76px,12.4vw,168px)/.86 var(--h);letter-spacing:-.055em;text-transform:none;white-space:nowrap}
+.bh h1 svg{flex:none;width:auto;height:1.07em;margin-right:.03em;translate:0 .1em}
+.bh h1 span{display:block;padding:0 .06em .16em 0;margin-bottom:-.16em;background:linear-gradient(100deg,var(--c) 18%,var(--l) 68%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.bh .bh-line{margin:40px 0 0;max-width:none;color:#f5f3ee;font:700 clamp(32px,3.6vw,46px)/1.04 var(--h);letter-spacing:-.04em}
+.bh .bh-lede{margin:16px 0 28px;max-width:470px;color:#d6d3ca;font-size:18px;line-height:1.6;text-align:left}
+.bh .bh-acts{display:flex;flex-wrap:wrap;gap:12px;margin:0}
+.bh .bh-acts a{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:99px;box-sizing:border-box;color:#fff;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px #5b5952;font:700 16px/1 var(--h);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.bh .bh-acts a:hover{background:#1b1c20}.bh .bh-acts a:first-child{color:var(--k);background:var(--c);box-shadow:0 8px 34px -10px var(--c)}.bh .bh-acts a:first-child:hover{background:var(--l)}
+.bh a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bh .bh-hint{margin:18px 0 0;max-width:470px;color:#b3b0a6;font-size:14.5px;line-height:1.5;text-align:left}.bh .bh-hint a{color:#fff}
+.bh-art{position:relative;isolation:isolate;align-self:end;margin-top:96px;min-width:0}.bh-art>*{position:relative}
+.bh .bh-b{position:absolute;z-index:-1;left:calc(50% + 96px);top:-96px;width:auto;height:980px;color:var(--c)}.bh-art>.bh-s{display:none}
+@media(max-width:1020px){.bh-in{grid-template-columns:minmax(0,1fr);gap:12px;padding:44px 16px 72px}.bh h1{font-size:clamp(48px,22vw,168px)}.bh .bh-line{margin-top:28px}.bh-art{max-width:440px;margin-top:112px}.bh .bh-b{display:none}.bh-art>.bh-s{position:absolute;display:block;z-index:-1;left:0;top:-84px;width:min(100vw,520px);height:auto;color:var(--c)}}
+.brand svg.bh-m,.xs-brand svg.bh-m{width:22px;height:30px;color:#22c55e}
+.bh .bh-art>.dev{pointer-events:none}.bh .chips{display:none}.xs-brand i{color:#22c55e}
+</style>
 </head>
 <body>
 <aside class="xs-strip" aria-label="bWalletX"><a href="https://bwalletx.com"><svg viewBox="23 8 74 100" aria-hidden="true" focusable="false"><defs><linearGradient id="xs-sg" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="105"><stop offset="0" stop-color="#FFE58A"/><stop offset=".55" stop-color="#FFD24D"/><stop offset="1" stop-color="#C98F00"/></linearGradient></defs><path fill="url(#xs-sg)" d="M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z"/></svg><span>Part of <b>bWalletX</b></span><span class="xs-go" aria-hidden="true">&rarr;</span></a></aside>
 
 <main>
-<section class="xs-top" id="top" aria-labelledby="xs-h1">
-  <header class="xs-wrap xs-nav"><a class="xs-brand" href="/" aria-label="bDriveX home"><svg viewBox="23 8 74 100" aria-hidden="true" focusable="false"><path fill="currentColor" d="M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z"/></svg><span><span class="xs-sr">b</span><span class="xs-nm">Drive</span><i>X</i></span></a><nav class="xs-links" aria-label="Main"><a class="xs-hs" href="#how">How it works</a><a class="xs-hs" href="#status">Status</a><a href="/send">Send a file</a><span data-bwx-connect></span></nav></header>
-  <div class="xs-wrap xs-in"><h1 class="xs-h1" id="xs-h1"><svg class="xs-hb" viewBox="23 8 74 100" aria-hidden="true" focusable="false"><path fill="currentColor" d="M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z"/></svg><span class="xs-sr">b</span><span class="xs-nm rx-g">DriveX</span></h1><p class="xs-lede">Your files, sealed on your device before they leave it. Send anything with a link that only the people you choose can open. Not even we can.</p><div class="xs-ctas"><a class="xs-btn xs-ghost" href="#how">How it works</a><a class="xs-btn xs-gold" href="/send">Send a file</a><a class="xs-btn xs-ghost" href="https://app.bdrivex.com">Open the app</a></div></div>
-  <div class="art" aria-hidden="true">
-    <div class="dev">
+<header class="xs-wrap xs-nav"><a class="xs-brand" href="/" aria-label="bDriveX home"><svg class="bh-m" viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg><span><span class="xs-sr">b</span><span class="xs-nm">Drive</span><i>X</i></span></a><nav class="xs-links" aria-label="Main"><a class="xs-hs" href="#how">How it works</a><a class="xs-hs" href="#status">Status</a><a href="/send">Send a file</a><span data-bwx-connect></span></nav></header>
+<section class="bh" id="top">
+  <svg class="bh-b" viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg>
+  <div class="bh-in">
+    <div>
+      <h1 aria-label="bDriveX"><svg viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg><span>DriveX</span></h1>
+      <p class="bh-line">Send the file.<br>Keep the key.</p>
+      <p class="bh-lede">Your files, sealed on your device before they leave it. Send anything with a link that only the people you choose can open. Not even we can.</p>
+      <div class="bh-acts"><a href="/send">Send a file</a><a href="#how">How it works</a><a href="https://app.bdrivex.com">Open the app</a></div>
+    </div>
+    <div class="bh-art"><svg class="bh-s" viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg><div class="dev">
       <div class="sh"><span>Sending</span><em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Encrypted on this device</em></div>
       <div class="drive">
         <div class="fl f1"><i>APK</i><b>bwallet-5.2.49.apk</b><small>24 MB</small><div class="bar"><span></span></div></div>
@@ -35,9 +61,8 @@
       </div>
       <div class="lnk"><span>bdrivex.com/s/Kx4q…#k=••••••</span><b>Copied</b></div>
       <div class="chips"><span class="chip">Key stays in the link</span><span class="chip">Works for 30 days</span></div>
-    </div>
+    </div></div>
   </div>
-  <div class="rx-ghost" aria-hidden="true">DRIVEX</div><div class="rx-lb" aria-hidden="true"></div>
 </section>
 
 <div class="marq" aria-hidden="true"><div class="mtrack"><div class="mset"><span>Send any file</span><i></i><span>Sealed on your device</span><i></i><span>Links that expire</span><i></i><span>Picks up where it stopped</span><i></i><span>No account to download</span><i></i><span>Sign in with your wallet</span><i></i><span>Open source</span><i></i></div><div class="mset"><span>Send any file</span><i></i><span>Sealed on your device</span><i></i><span>Links that expire</span><i></i><span>Picks up where it stopped</span><i></i><span>No account to download</span><i></i><span>Sign in with your wallet</span><i></i><span>Open source</span><i></i></div></div></div>
