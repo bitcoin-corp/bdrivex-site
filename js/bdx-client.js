@@ -29,7 +29,7 @@ export function api(base, token) {
     if (!r.ok) {
       let j = null;
       try { j = await r.json(); } catch {}
-      throw new ApiError(r.status, (j && j.error) || `bDriveX said ${r.status}.`, j);
+      throw new ApiError(r.status, (j && (j.message || j.error)) || `bDriveX said ${r.status}.`, j);
     }
     return r;
   };
@@ -187,7 +187,7 @@ export async function downloadLink({ base, id, link, sink, onProgress, signal, t
       if (!r.ok) {
         let j = null;
         try { j = await r.json(); } catch {}
-        throw new ApiError(r.status, (j && j.error) || `bDriveX said ${r.status}.`);
+        throw new ApiError(r.status, (j && (j.message || j.error)) || `bDriveX said ${r.status}.`);
       }
       if (got && r.status !== 206) throw new Error('The server could not resume this download.');
       const reader = r.body.getReader();
