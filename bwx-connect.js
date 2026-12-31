@@ -3,6 +3,7 @@
    extension or the iPhone/Android app's in-app browser answer straight away; otherwise a QR pairs the phone app (or
    paste the link into web.bwalletx.com). Once connected, bWalletX wears this site's /.well-known/bwalletx-theme.json.
    It is a connection, not a sign-in: nothing here proves who you are to a server.
+   Pages that seal to, prove or pay from the key must ask the wallet themselves.
 
    ONE script for every site (31 Dec 2026), from badvertisingx-site's and One-Shot Comics' versions and the site copies
    before them. A sleeping extension can take a few seconds to open, so the button wakes it when the pointer or focus
@@ -287,7 +288,8 @@
       try {
         const w = JSON.parse(localStorage.getItem(`${SIGNIN}:where`));
         localStorage.removeItem(`${SIGNIN}:where`);
-        if (w && Date.now() - w.at < 6e5 && new RegExp(SIGNIN_PAGES).test(w.page)) {
+        if (w && typeof w.page === 'string' && w.page[0] === '/' && w.page[1] !== '/' && w.page[1] !== '\\' // this site only: a second "/" or a backslash would leave it
+          && Date.now() - w.at < 6e5 && new RegExp(SIGNIN_PAGES).test(w.page)) {
           sessionStorage.setItem(BACK, '1');
           location.replace(w.page);
           return 'done';
